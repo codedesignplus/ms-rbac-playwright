@@ -1,6 +1,7 @@
 import { test, expect } from '../../fixtures';
 import { RbacDto, HttpMethodEnum } from '../../types';
 import { generateTestRbac, generateAddPermissionDto, generateTestRole, generateTestResource } from '../../helpers/test-data';
+import { apiPath } from '../../helpers/api-paths';
 
 test.describe('💨 Smoke Flow @smoke', () => {
 
@@ -24,19 +25,19 @@ test.describe('💨 Smoke Flow @smoke', () => {
       ]
     });
 
-    const createRes = await api.post('/api/rbac', { data: rbacData });
+    const createRes = await api.post(apiPath('/api/rbac'), { data: rbacData });
     expect(createRes.status()).toBe(204);
     console.log(`✅ 1. RBAC creado: ${rbacData.id}`);
 
     // 2. Listar RBACs (verificar que aparece en la lista)
-    const listRes = await api.get('/api/rbac');
+    const listRes = await api.get(apiPath('/api/rbac'));
     expect(listRes.status()).toBe(200);
     const list = await listRes.json();
     expect(list.data.some((r: RbacDto) => r.id === rbacData.id)).toBe(true);
     console.log(`✅ 2. RBAC encontrado en lista (total: ${list.totalCount})`);
 
     // 3. Obtener el RBAC por ID
-    const getRes = await api.get(`/api/rbac/${rbacData.id}`);
+    const getRes = await api.get(apiPath(`/api/rbac/${rbacData.id}`));
     expect(getRes.status()).toBe(200);
     let rbac: RbacDto = await getRes.json();
     expect(rbac.id).toBe(rbacData.id);
@@ -51,7 +52,7 @@ test.describe('💨 Smoke Flow @smoke', () => {
     // POST /permissions y PUT con rbacPermissions no funcionan
     // Los permisos solo se establecen en POST /rbac inicial
 
-    const getRes2 = await api.get(`/api/rbac/${rbacData.id}`);
+    const getRes2 = await api.get(apiPath(`/api/rbac/${rbacData.id}`));
     rbac = await getRes2.json();
 
     // Verificar que tiene el permiso inicial (Admin)
@@ -69,12 +70,12 @@ test.describe('💨 Smoke Flow @smoke', () => {
       rbacPermissions: rbac.permissions // Usar permisos actuales
     };
 
-    const updateRes = await api.put(`/api/rbac/${rbacData.id}`, { data: updateData });
+    const updateRes = await api.put(apiPath(`/api/rbac/${rbacData.id}`), { data: updateData });
     expect(updateRes.status()).toBe(204);
     console.log(`✅ 5. RBAC actualizado`);
 
     // Verificar que el RBAC sigue existiendo
-    const getRes3 = await api.get(`/api/rbac/${rbacData.id}`);
+    const getRes3 = await api.get(apiPath(`/api/rbac/${rbacData.id}`));
     rbac = await getRes3.json();
     expect(rbac.id).toBe(rbacData.id);
     expect(rbac.isActive).toBe(true);
@@ -85,12 +86,12 @@ test.describe('💨 Smoke Flow @smoke', () => {
     // (DELETE /permissions retorna 204 pero no elimina)
     const firstPermissionId = rbac.permissions[0]?.id;
     if (firstPermissionId) {
-      const delPermRes = await api.delete(`/api/rbac/${rbacData.id}/permissions/${firstPermissionId}`);
+      const delPermRes = await api.delete(apiPath(`/api/rbac/${rbacData.id}/permissions/${firstPermissionId}`));
       expect(delPermRes.status()).toBe(204);
       console.log(`✅ 6. DELETE /permissions retorna 204`);
 
       // Verificar que el permiso sigue ahí (comportamiento actual)
-      const getRes4 = await api.get(`/api/rbac/${rbacData.id}`);
+      const getRes4 = await api.get(apiPath(`/api/rbac/${rbacData.id}`));
       rbac = await getRes4.json();
       const stillThere = rbac.permissions.find(p => p.id === firstPermissionId);
       expect(stillThere).toBeDefined();
@@ -98,12 +99,12 @@ test.describe('💨 Smoke Flow @smoke', () => {
     }
 
     // 7. Eliminar el RBAC
-    const deleteRes = await api.delete(`/api/rbac/${rbacData.id}`);
+    const deleteRes = await api.delete(apiPath(`/api/rbac/${rbacData.id}`));
     expect(deleteRes.status()).toBe(204);
     console.log(`✅ 7. RBAC eliminado`);
 
     // Verificar eliminación
-    const getRes5 = await api.get(`/api/rbac/${rbacData.id}`);
+    const getRes5 = await api.get(apiPath(`/api/rbac/${rbacData.id}`));
     if (getRes5.status() === 200) {
       const deletedRbac: RbacDto = await getRes5.json();
       // Nota: El API puede o no marcar isActive=false (comportamiento varía)
@@ -124,17 +125,17 @@ test.describe('💨 Smoke Flow @smoke', () => {
     });
 
     // Crear
-    const createRes = await api.post('/api/rbac', { data: rbacData });
+    const createRes = await api.post(apiPath('/api/rbac'), { data: rbacData });
     expect(createRes.status()).toBe(204);
 
     // Verificar
-    const getRes = await api.get(`/api/rbac/${rbacData.id}`);
+    const getRes = await api.get(apiPath(`/api/rbac/${rbacData.id}`));
     expect(getRes.status()).toBe(200);
     const rbac: RbacDto = await getRes.json();
     expect(rbac.id).toBe(rbacData.id);
 
     // Eliminar
-    const deleteRes = await api.delete(`/api/rbac/${rbacData.id}`);
+    const deleteRes = await api.delete(apiPath(`/api/rbac/${rbacData.id}`));
     expect(deleteRes.status()).toBe(204);
 
     console.log('✅ Flujo rápido completado');

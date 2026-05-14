@@ -1,13 +1,14 @@
 import { test, expect } from '../../fixtures';
 import { RbacDto, Pagination, ProblemDetails } from '../../types';
 import { createTestRbac, generateTestRbac } from '../../helpers/test-data';
+import { apiPath } from '../../helpers/api-paths';
 
 test.describe('🎭 RBAC CRUD', () => {
 
   test('POST /api/rbac → 401 sin autenticación', async ({ anonApi }) => {
     const newRbac = generateTestRbac({}, false);
 
-    const res = await anonApi.post('/api/rbac', { data: newRbac });
+    const res = await anonApi.post(apiPath('/api/rbac'), { data: newRbac });
     expect(res.status()).toBe(401);
   });
 
@@ -15,7 +16,7 @@ test.describe('🎭 RBAC CRUD', () => {
     const rbacId = await createTestRbac(api);
 
     // Verificar que se puede obtener
-    const getRes = await api.get(`/api/rbac/${rbacId}`);
+    const getRes = await api.get(apiPath(`/api/rbac/${rbacId}`));
     expect(getRes.status()).toBe(200);
 
     const created: RbacDto = await getRes.json();
@@ -33,7 +34,7 @@ test.describe('🎭 RBAC CRUD', () => {
       description: 'Test description'
     };
 
-    const res = await api.post('/api/rbac', { data: newRbac });
+    const res = await api.post(apiPath('/api/rbac'), { data: newRbac });
     expect(res.status()).toBe(400);
   });
 
@@ -43,7 +44,7 @@ test.describe('🎭 RBAC CRUD', () => {
       name: 'Test Rbac'
     };
 
-    const res = await api.post('/api/rbac', { data: newRbac });
+    const res = await api.post(apiPath('/api/rbac'), { data: newRbac });
     expect(res.status()).toBe(400);
   });
 
@@ -51,7 +52,7 @@ test.describe('🎭 RBAC CRUD', () => {
     // Crear un rbac de prueba
     await createTestRbac(api);
 
-    const res = await api.get('/api/rbac');
+    const res = await api.get(apiPath('/api/rbac'));
     expect(res.status()).toBe(200);
 
     const pagination: Pagination<RbacDto> = await res.json();
@@ -63,14 +64,14 @@ test.describe('🎭 RBAC CRUD', () => {
   });
 
   test('GET /api/rbac → 401 sin autenticación', async ({ anonApi }) => {
-    const res = await anonApi.get('/api/rbac');
+    const res = await anonApi.get(apiPath('/api/rbac'));
     expect(res.status()).toBe(401);
   });
 
   test('GET /api/rbac/{id} → 200 retorna rbac existente', async ({ api }) => {
     const rbacId = await createTestRbac(api);
 
-    const res = await api.get(`/api/rbac/${rbacId}`);
+    const res = await api.get(apiPath(`/api/rbac/${rbacId}`));
     expect(res.status()).toBe(200);
 
     const rbac: RbacDto = await res.json();
@@ -82,7 +83,7 @@ test.describe('🎭 RBAC CRUD', () => {
 
   test('GET /api/rbac/{id} → 401 sin autenticación', async ({ anonApi }) => {
     const fakeId = crypto.randomUUID();
-    const res = await anonApi.get(`/api/rbac/${fakeId}`);
+    const res = await anonApi.get(apiPath(`/api/rbac/${fakeId}`));
     expect(res.status()).toBe(401);
   });
 
@@ -106,7 +107,7 @@ test.describe('🎭 RBAC CRUD', () => {
       isActive: true
     };
 
-    const res = await anonApi.put(`/api/rbac/${fakeId}`, { data: updateData });
+    const res = await anonApi.put(apiPath(`/api/rbac/${fakeId}`), { data: updateData });
     expect(res.status()).toBe(401);
   });
 
@@ -115,7 +116,7 @@ test.describe('🎭 RBAC CRUD', () => {
     const rbacId = await createTestRbac(api);
 
     // Obtener el rbac actual para preservar permisos
-    const getResBefore = await api.get(`/api/rbac/${rbacId}`);
+    const getResBefore = await api.get(apiPath(`/api/rbac/${rbacId}`));
     const current: RbacDto = await getResBefore.json();
 
     // Actualizar - incluir el ID y los permisos existentes
@@ -128,12 +129,12 @@ test.describe('🎭 RBAC CRUD', () => {
       rbacPermissions: current.permissions
     };
 
-    const updateRes = await api.put(`/api/rbac/${rbacId}`, { data: updateData });
+    const updateRes = await api.put(apiPath(`/api/rbac/${rbacId}`), { data: updateData });
     expect(updateRes.status()).toBe(204);
 
     // Nota: El API retorna 204 pero puede que no aplique todos los cambios
     // (posible comportamiento de la API - name podría ser inmutable)
-    const getResAfter = await api.get(`/api/rbac/${rbacId}`);
+    const getResAfter = await api.get(apiPath(`/api/rbac/${rbacId}`));
     const updated: RbacDto = await getResAfter.json();
 
     // Verificar que el RBAC existe y está activo
@@ -150,7 +151,7 @@ test.describe('🎭 RBAC CRUD', () => {
       isActive: true
     };
 
-    const res = await api.put(`/api/rbac/${fakeId}`, { data: updateData });
+    const res = await api.put(apiPath(`/api/rbac/${fakeId}`), { data: updateData });
     expect(res.status()).toBe(400);
 
     const problemDetails: ProblemDetails = await res.json();
@@ -165,7 +166,7 @@ test.describe('🎭 RBAC CRUD', () => {
     const rbacId = await createTestRbac(api);
 
     // Obtener permisos actuales
-    const getResBefore = await api.get(`/api/rbac/${rbacId}`);
+    const getResBefore = await api.get(apiPath(`/api/rbac/${rbacId}`));
     const currentRbac: RbacDto = await getResBefore.json();
 
     // Desactivar - mantener permisos
@@ -177,11 +178,11 @@ test.describe('🎭 RBAC CRUD', () => {
       rbacPermissions: currentRbac.permissions
     };
 
-    const putRes = await api.put(`/api/rbac/${rbacId}`, { data: updateData });
+    const putRes = await api.put(apiPath(`/api/rbac/${rbacId}`), { data: updateData });
     expect(putRes.status()).toBe(204);
 
     // Verificar que está desactivado (si el API soporta este cambio)
-    const getResAfter = await api.get(`/api/rbac/${rbacId}`);
+    const getResAfter = await api.get(apiPath(`/api/rbac/${rbacId}`));
     const updated: RbacDto = await getResAfter.json();
 
     // El API puede que no permita desactivar vía PUT - solo verificamos que responde 204
@@ -191,7 +192,7 @@ test.describe('🎭 RBAC CRUD', () => {
 
   test('DELETE /api/rbac/{id} → 401 sin autenticación', async ({ anonApi }) => {
     const fakeId = crypto.randomUUID();
-    const res = await anonApi.delete(`/api/rbac/${fakeId}`);
+    const res = await anonApi.delete(apiPath(`/api/rbac/${fakeId}`));
     expect(res.status()).toBe(401);
   });
 
@@ -200,11 +201,11 @@ test.describe('🎭 RBAC CRUD', () => {
     const rbacId = await createTestRbac(api);
 
     // Eliminar
-    const deleteRes = await api.delete(`/api/rbac/${rbacId}`);
+    const deleteRes = await api.delete(apiPath(`/api/rbac/${rbacId}`));
     expect(deleteRes.status()).toBe(204);
 
     // Verificar que fue eliminado (soft delete - debería retornar 400 o isActive=false)
-    const getRes = await api.get(`/api/rbac/${rbacId}`);
+    const getRes = await api.get(apiPath(`/api/rbac/${rbacId}`));
     if (getRes.status() === 200) {
       const deleted: RbacDto = await getRes.json();
       expect(deleted.isActive).toBe(false);
@@ -216,7 +217,7 @@ test.describe('🎭 RBAC CRUD', () => {
 
   test('DELETE /api/rbac/{id} → 400 Problem Details cuando rbac no existe', async ({ api }) => {
     const fakeId = '00000000-0000-0000-0000-000000000000';
-    const res = await api.delete(`/api/rbac/${fakeId}`);
+    const res = await api.delete(apiPath(`/api/rbac/${fakeId}`));
     expect(res.status()).toBe(400);
 
     const problemDetails: ProblemDetails = await res.json();
@@ -242,7 +243,7 @@ test.describe('🎭 RBAC CRUD', () => {
       description: 'Second rbac'
     }, false); // No registrar para cleanup porque fallará
 
-    const res = await api.post('/api/rbac', { data: rbac2 });
+    const res = await api.post(apiPath('/api/rbac'), { data: rbac2 });
     expect(res.status()).toBe(400);
 
     const problemDetails: ProblemDetails = await res.json();

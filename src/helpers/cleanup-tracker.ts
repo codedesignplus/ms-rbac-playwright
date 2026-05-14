@@ -23,7 +23,7 @@ class CleanupTracker {
     // Eliminar Rbacs
     for (const id of this.rbacIds) {
       try {
-        await api.delete(`/api/rbac/${id}`);
+        await api.delete(apiPath(`/api/rbac/${id}`));
       } catch (error) {
         console.warn(`⚠️ No se pudo eliminar Rbac ${id}:`, error);
       }
